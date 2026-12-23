@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Комплексный калькулятор</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Комплексный калькулятор</h1>
+    <p class="intro">Выражения, комплексные числа и история вычислений.</p>
+    <form id="calculator" novalidate>
+      <label for="expression">Выражение</label>
+      <input id="expression" name="expression" type="text" autocomplete="off" spellcheck="false" aria-describedby="syntax error" placeholder="(1+2i)*(3-4i)">
+      <p id="syntax" class="hint">Операции + − * /, скобки и i. Пример: (1+2i)*(3-4i). Для умножения на скобки ставьте *.</p>
+      <button id="calculate" type="submit" disabled>Вычислить</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <section aria-labelledby="result-heading">
+      <h2 id="result-heading">Результат</h2>
+      <output id="result" aria-live="polite">Пока нет вычислений</output>
+    </section>
+      <section aria-labelledby="history-heading">
+        <div class="section-header">
+          <h2 id="history-heading">История</h2>
+          <button id="undo" type="button" disabled>Отменить последнее</button>
+          <button id="clear" type="button" title="Очистить всю историю" disabled>Очистить историю</button>
+        </div>
+        <p id="empty" class="hint">История пуста</p>
+        <ol id="history"></ol>
+      </section>
+  </main>
+</body>
+</html>

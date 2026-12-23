@@ -10,9 +10,10 @@
 
 - `templates/spec-template.md` и `templates/commands/specify.md`;
 - `templates/plan-template.md` и `templates/commands/plan.md`;
-- `scripts/bash/resolve-template.sh` и `scripts/bash/setup-plan.sh`.
+- `scripts/bash/resolve-template.sh`, `scripts/bash/setup-plan.sh`,
+  `templates/tasks-template.md` и `scripts/bash/setup-tasks.sh`.
 
-Два шаблона сохранены в `templates/` без изменений. Команды подготовки
+Шаблоны Spec, Plan и Tasks сохранены в `templates/` без изменений. Команды подготовки
 выполнены из временной копии этого коммита с `SPECIFY_INIT_DIR`, указывающим
 на корень практики. Шаблон Spec получен через resolver, а Plan создан
 официальным setup-script. Содержательные документы заполняет агент.
@@ -25,5 +26,7 @@
 Файла `extensions.yml` нет, поэтому hooks before/after Specify и Plan
 отсутствуют. Overrides и presets не настроены.
 
-Созданы Spec, checklist и результаты Plan: research, data model, contracts,
-quickstart. Tasks и код относятся к следующим этапам и пока не созданы.
+Созданы Spec, checklist, Plan с research/data model/contracts/quickstart
+и Tasks. Вызван официальный setup-tasks.sh с тем же корнем проекта;
+реализованы ядро, история и локальный UI. Источники и протокол
+планирования сохранены, фактическая реализация описана в evidence/implementation.md.

@@ -1,0 +1,6 @@
+{
+  "tool": "get_receipt",
+  "arguments": {
+    "order_id": 1
+  }
+}

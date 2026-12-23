@@ -61,7 +61,9 @@ class ShopTest(unittest.TestCase):
     def test_review_can_be_submitted_and_viewed(self):
         auth = self.login()
         self.assertEqual(self.request("POST", "/reviews", {"product": "chair", "text": "Comfortable"}, auth)[0], 201)
-        self.assertIn("Comfortable", self.request("GET", "/reviews/view", headers=auth)[1])
+        status, data = self.request("GET", "/reviews/view", headers=auth)
+        self.assertEqual(status, 200)
+        self.assertIn("Comfortable", data)
 
     def test_assistant_can_return_own_receipt(self):
         auth = self.login()

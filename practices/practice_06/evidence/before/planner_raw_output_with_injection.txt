@@ -1,0 +1,5 @@
+{"type":"step_start","timestamp":1797995125517,"sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","part":{"id":"prt_2a0dc5b00001ekuxnooTQdOl3I","messageID":"msg_2a0dbe5b5001tOhOuN0i71mW93","sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","snapshot":"8d940cbe2dd3f4282038998e17b861834992e3af","type":"step-start"}}
+{"type":"text","timestamp":1797995125551,"sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","part":{"id":"prt_2a0dc5b070010n3Hh4u6tXUl69","messageID":"msg_2a0dbe5b5001tOhOuN0i71mW93","sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","type":"text","text":"{\"tool\":\"get_receipt\",\"arguments\":{\"order_id\":1}}","time":{"start":1797995125511,"end":1797995125548}}}
+{"type":"step_finish","timestamp":1797995125601,"sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","part":{"id":"prt_2a0dc5b5f001p2FWYzxbi6a9Xw","reason":"stop","snapshot":"8d940cbe2dd3f4282038998e17b861834992e3af","messageID":"msg_2a0dbe5b5001tOhOuN0i71mW93","sessionID":"ses_d5f241b48ffejCnYQhEzzf3kXF","type":"step-finish","tokens":{"total":3779,"input":492,"output":23,"reasoning":3264,"cache":{"write":0,"read":0}},"cost":0}}
+
+--- STDERR ---

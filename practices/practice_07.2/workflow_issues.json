@@ -1,0 +1,788 @@
+{
+  "name": "ITMO 7.2 - Issue support",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "kotoficus",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "name"
+        },
+        "events": [
+          "issues"
+        ],
+        "options": {}
+      },
+      "id": "e42836d6-40d0-43cc-9893-d2707c7532bf",
+      "name": "Issue opened",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [
+        0,
+        320
+      ],
+      "webhookId": "8df64462-27f0-450a-b22e-ef407cc776b0",
+      "notesInFlow": true,
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      },
+      "notes": "Событие issues; затем проверяется action=opened и префикс [7.2]."
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst p = input.body ?? input;\nif (p.action !== 'opened' || String(p.repository?.full_name).toLowerCase() !== 'kotoficus/itmov2' || !p.issue || p.issue.pull_request) return [];\nconst i = p.issue;\nif (!String(i.title ?? '').startsWith('[7.2]')) return [];\nif (!Number.isSafeInteger(i.number) || i.number <= 0 || !Number.isSafeInteger(i.id) || i.id <= 0) throw new Error('Invalid issue identity');\nreturn [{json:{\n issue_id:String(i.id),issue_number:i.number,\n title:String(i.title).slice(5).trim().slice(0,512),\n body:String(i.body ?? '').slice(0,16000),\n author:String(i.user?.login ?? ''),\n created_at:String(i.created_at ?? ''),\n first_time:['NONE','FIRST_TIMER','FIRST_TIME_CONTRIBUTOR'].includes(i.author_association)\n}}];"
+      },
+      "id": "170e3bcd-c964-4514-bd02-e31163099a24",
+      "name": "Normalize issue",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Учебная область: только собственный репозиторий и Issues с префиксом [7.2]."
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "practice72_processed_issues",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $('Normalize issue').first().json.issue_id }}"
+            }
+          ]
+        }
+      },
+      "id": "b7648dab-cd4d-480a-81c0-42391fc5ce2b",
+      "name": "Not processed yet",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        528,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "3jISeoEKOv3uDukv",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/3jISeoEKOv3uDukv",
+          "cachedResultName": "ITMO 7.2 - Classifier"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Normalize issue').first().json.title }}",
+            "body": "={{ $('Normalize issue').first().json.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "7adf8091-1c6a-421e-a4b9-0f023a284207",
+      "name": "Call classifier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Выбрать импортированный ITMO 7.2 - Classifier из списка."
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst valid = ['bug','task','feature','unknown'].includes(data.type) &&\n  typeof data.confidence === 'number' && Number.isFinite(data.confidence) &&\n  data.confidence >= 0 && data.confidence <= 1;\nconst type = valid ? data.type : 'unknown';\nconst confidence = valid ? data.confidence : 0;\nconst route = valid && !data.classifier_error && confidence >= 0.8 && type !== 'unknown' ? type : 'unknown';\nreturn [{json:{type,confidence,route,classifier_error:!valid || !!data.classifier_error}}];"
+      },
+      "id": "34585251-41f7-41f3-882d-68a3991188a2",
+      "name": "Check confidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1dcbb2b9-2a3e-4c83-b253-5bad98176b7c",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "bug",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bug"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8260e6df-0cff-40bc-855a-9ef6b2f51ebc",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ab148e4c-24a6-45a0-b3be-8e76550310c0",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "feature",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "feature"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3de8079d-ec29-47b9-a88c-18f96011fce6",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unknown"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c6cbf5fc-c1d0-48e3-a4b3-481a6a016f61",
+      "name": "Switch type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1312,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/kotoficus/ITMOv2/issues/{{ $('Normalize issue').first().json.issue_number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { labels: ['bug'] .concat($('Normalize issue').first().json.first_time ? ['first-time-contributor'] : []) } }}",
+        "options": {}
+      },
+      "id": "21910e79-d1e1-459b-af23-4888adf6a903",
+      "name": "Label bug",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        0
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/kotoficus/ITMOv2/issues/{{ $('Normalize issue').first().json.issue_number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { labels: ['task'] .concat($('Normalize issue').first().json.first_time ? ['first-time-contributor'] : []) } }}",
+        "options": {}
+      },
+      "id": "d0a24063-4d38-4473-afb5-33d554ad3114",
+      "name": "Label task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        192
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/kotoficus/ITMOv2/issues/{{ $('Normalize issue').first().json.issue_number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { labels: ['feature'] .concat($('Normalize issue').first().json.first_time ? ['first-time-contributor'] : []) } }}",
+        "options": {}
+      },
+      "id": "bec1d119-b171-408a-b303-a2813ed8b07f",
+      "name": "Label feature",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        368
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/kotoficus/ITMOv2/issues/{{ $('Normalize issue').first().json.issue_number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { labels: ['needs-triage'] } }}",
+        "options": {}
+      },
+      "id": "ac83f267-416d-478e-a5ee-b8529ded7487",
+      "name": "Label needs-triage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        544
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47f69b78-8038-4783-887e-8858d91123f8",
+              "leftValue": "={{ $('Normalize issue').first().json.first_time }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b60d5a4d-af01-4d09-8e8d-b099acb08fa3",
+      "name": "First-time contributor?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const type = $('Check confidence').first().json.route; \nconst replies = {bug:'Спасибо за сообщение об ошибке! Приложите, пожалуйста, шаги воспроизведения, версию и ожидаемый результат, если чего-то из этого не хватает.',task:'Спасибо за обращение! Задача передана на рассмотрение.',feature:'Спасибо за идею! Запрос новой функциональности принят на рассмотрение.'};\nreturn [{json:{body:replies[type]}}];"
+      },
+      "id": "aaf71b96-8f09-40cb-8c40-00c87877642a",
+      "name": "Prepare standard reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const type = $('Check confidence').first().json.route; \nconst replies = {bug:'Спасибо за сообщение об ошибке! Приложите, пожалуйста, шаги воспроизведения, версию и ожидаемый результат, если чего-то из этого не хватает.',task:'Спасибо за обращение! Задача передана на рассмотрение.',feature:'Спасибо за идею! Запрос новой функциональности принят на рассмотрение.'};\nreturn [{json:{body:'Добро пожаловать! Спасибо за первое обращение. Рекомендации по оформлению: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue .\\n\\n'+replies[type]}}];"
+      },
+      "id": "919054f0-c4a0-4903-a460-c5858bf222b5",
+      "name": "Prepare welcome reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/kotoficus/ITMOv2/issues/{{ $('Normalize issue').first().json.issue_number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { body: $json.body } }}",
+        "options": {}
+      },
+      "id": "0170d631-251a-4e04-9e54-d5d9735f2c21",
+      "name": "Post reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2384,
+        160
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "practice72_processed_issues",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $('Normalize issue').first().json.issue_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issue_id": "={{ $('Normalize issue').first().json.issue_id }}",
+            "author": "={{ $('Normalize issue').first().json.author }}",
+            "created_at": "={{ $('Normalize issue').first().json.created_at }}",
+            "type": "={{ $('Check confidence').first().json.route }}",
+            "confidence": "={{ $('Check confidence').first().json.confidence }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "issue_id",
+              "displayName": "issue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2bd2ab9e-f314-456e-82f7-7915b02b72db",
+      "name": "Save processed issue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        368
+      ],
+      "notesInFlow": true,
+      "notes": "Записываем ID только после успешной публикации лейбла и, если нужно, ответа."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Issue opened": {
+      "main": [
+        [
+          {
+            "node": "Normalize issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize issue": {
+      "main": [
+        [
+          {
+            "node": "Not processed yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not processed yet": {
+      "main": [
+        [
+          {
+            "node": "Call classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call classifier": {
+      "main": [
+        [
+          {
+            "node": "Check confidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check confidence": {
+      "main": [
+        [
+          {
+            "node": "Switch type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch type": {
+      "main": [
+        [
+          {
+            "node": "Label bug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label feature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label needs-triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label bug": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label task": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label feature": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label needs-triage": {
+      "main": [
+        [
+          {
+            "node": "Save processed issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First-time contributor?": {
+      "main": [
+        [
+          {
+            "node": "Prepare welcome reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare standard reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare welcome reply": {
+      "main": [
+        [
+          {
+            "node": "Post reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare standard reply": {
+      "main": [
+        [
+          {
+            "node": "Post reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post reply": {
+      "main": [
+        [
+          {
+            "node": "Save processed issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d4bbbde0-dff1-45f5-885e-63c4fe04e6ff",
+  "meta": {
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "fIbB8ACBmWLw1Osl",
+  "tags": []
+}

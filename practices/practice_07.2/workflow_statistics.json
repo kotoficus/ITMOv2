@@ -1,0 +1,602 @@
+{
+  "name": "ITMO 7.2 - Weekly statistics",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * MON"
+            }
+          ]
+        }
+      },
+      "id": "2b573610-50d3-4688-8682-137e0678f6c7",
+      "name": "Monday 09:00 MSK",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c7babd29-7055-4068-8e6e-2e4ac1c1b2fc",
+      "name": "Manual test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Enter ONLY your own email address. No messages are sent to the placeholder.\nconst recipient = String('YOUR_EMAIL@example.com');\nif (recipient === 'YOUR_EMAIL@example.com' || !/^[^\\s@,;]+@[^\\s@,;]+\\.[^\\s@,;]+$/.test(recipient)) {\n  throw new Error('Replace YOUR_EMAIL@example.com with your own Gmail address in Report settings');\n}\nconst weekMs = 7*24*60*60*1000;\nconst endMs = Math.floor(Date.now()/1000)*1000;\nconst startMs = endMs - weekMs;\nconst iso = t => new Date(t).toISOString().replace('.000Z','Z');\nconst mskDate = t => new Date(t+3*60*60*1000).toISOString().slice(0,10);\nreturn [{json:{\n recipient,repo:'kotoficus/ITMOv2',prefix:'[7.2]',\n period_start:iso(startMs),period_end:iso(endMs),\n range:iso(startMs)+'..'+iso(endMs-1000),\n week_key:mskDate(endMs),previous_week_key:mskDate(startMs)\n}}];"
+      },
+      "id": "2f34b2ac-8605-4e25-b771-0904f0cc41f5",
+      "name": "Report settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        112
+      ],
+      "notesInFlow": true,
+      "notes": "Введи СВОЙ Gmail в строку recipient. Интервал — последние 7 суток; week_key — локальная дата окончания отчёта."
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ 'repo:' + $('Report settings').first().json.repo + ' is:issue created:' + $('Report settings').first().json.range + '' }}"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d353799-6ec4-458d-af76-571a6e8fdfe8",
+      "name": "Created this week",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        112
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ 'repo:' + $('Report settings').first().json.repo + ' is:issue closed:' + $('Report settings').first().json.range + '' }}"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1470da39-0b6b-40b8-a3df-a0e17bc96ac9",
+      "name": "Closed this week",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        112
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ 'repo:' + $('Report settings').first().json.repo + ' is:issue updated:' + $('Report settings').first().json.range + '' }}"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d949aa32-902c-45a2-8c60-ad52ba8ff5db",
+      "name": "Updated this week",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        112
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ 'repo:' + $('Report settings').first().json.repo + ' is:issue created:' + $('Report settings').first().json.range + ' is:open' }}"
+            },
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f508806c-920f-4d37-a71b-9df1d060a790",
+      "name": "New still open",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        112
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "zhprE6tXBJZGAUxZ",
+          "name": "GitHub account 86"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Report settings').first().json;\nconst definitions = [\n ['Created this week','created_at','created'],\n ['Closed this week','closed_at','closed'],\n ['Updated this week','updated_at','updated'],\n ['New still open','created_at','open_created']\n];\nconst lists = {};\nfor (const [node,field,key] of definitions) {\n  const r = $(node).first().json;\n  if (!Array.isArray(r.items) || r.incomplete_results || typeof r.total_count !== 'number' || r.total_count > r.items.length) {\n    throw new Error('Incomplete GitHub search result in '+node+' (teaching limit: 100 results per query)');\n  }\n  const unique = new Map();\n  for (const i of r.items) {\n    if (i.pull_request || !String(i.title ?? '').startsWith(cfg.prefix)) continue;\n    const t = Date.parse(i[field]);\n    if (!Number.isFinite(t) || t < Date.parse(cfg.period_start) || t >= Date.parse(cfg.period_end)) continue;\n    if (key === 'open_created' && i.state !== 'open') continue;\n    unique.set(i.id,i);\n  }\n  lists[key]=[...unique.values()];\n}\nconst by_type={bug:0,task:0,feature:0,'needs-triage':0,unclassified:0};\nconst authors=new Map();\nfor (const i of lists.created) {\n  const labels=(i.labels ?? []).map(l=>typeof l==='string'?l:l.name);\n  const known=['needs-triage','bug','task','feature'].filter(k=>labels.includes(k));\n  const type=known.includes('needs-triage')?'needs-triage':known.length===1?known[0]:'unclassified';\n  by_type[type]++;\n  const author=String(i.user?.login ?? '(unknown)');\n  authors.set(author,(authors.get(author)??0)+1);\n}\nconst stats={created:lists.created.length,closed:lists.closed.length,updated:lists.updated.length,\n open_created:lists.open_created.length,by_type,by_author:Object.fromEntries(authors)};\nreturn [{json:{...cfg,stats}}];"
+      },
+      "id": "16193a79-e316-480b-9456-93ce6a78c18a",
+      "name": "Group weekly statistics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        112
+      ],
+      "notesInFlow": true,
+      "notes": "4 независимых запроса; группировка созданных Issues по типам и авторам. Считаем только [7.2]."
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "practice72_weekly_stats",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "week_key",
+              "keyValue": "={{ $('Report settings').first().json.previous_week_key }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "5803a7a5-9f26-4562-9383-6d16433e12c8",
+      "name": "Read previous week",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        112
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "notes": "Находит запись за предыдущую неделю, при отсутствии передаёт пустой item."
+    },
+    {
+      "parameters": {
+        "jsCode": "const curr=$('Group weekly statistics').first().json;\nconst previousRows=$input.all().map(x=>x.json).filter(x=>x.week_key===curr.previous_week_key);\nif(previousRows.length>1) throw new Error('Duplicate previous-week records: leave exactly one row for that week_key');\nlet prev=null,source=null,delta=null;\nconst keys=['created','closed','updated','open_created'];\nconst types=['bug','task','feature','needs-triage','unclassified'];\nconst good=n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;\nif(previousRows.length===1){\n const row=previousRows[0];\n try {prev=JSON.parse(row.stats_json);}catch{throw new Error('Previous stats_json is not valid JSON');}\n if(!prev||keys.some(k=>!good(prev[k]))||!prev.by_type||types.some(k=>!good(prev.by_type[k]))||\n    !prev.by_author||Object.values(prev.by_author).some(v=>!good(v))) throw new Error('Invalid previous-week data');\n if(types.reduce((s,k)=>s+prev.by_type[k],0)!==prev.created||\n    Object.values(prev.by_author).reduce((a,b)=>a+b,0)!==prev.created)throw new Error('Previous breakdown does not add up');\n source=String(row.source??'unspecified');\n delta={...Object.fromEntries(keys.map(k=>[k,curr.stats[k]-prev[k]])),\n by_type:Object.fromEntries(types.map(k=>[k,curr.stats.by_type[k]-prev.by_type[k]])),\n by_author:Object.fromEntries([...new Set([...Object.keys(curr.stats.by_author),...Object.keys(prev.by_author)])].map(k=>[k,(Object.hasOwn(curr.stats.by_author,k)?curr.stats.by_author[k]:0)-(Object.hasOwn(prev.by_author,k)?prev.by_author[k]:0)]))};\n}\nreturn [{json:{...curr,previous:prev,previous_source:source,delta}}];"
+      },
+      "id": "4786597a-02b0-428a-8352-08212345ab9f",
+      "name": "Calculate week delta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты аналитик службы поддержки. На основе ТОЛЬКО чисел напиши на русском 2-4 коротких предложения: что изменилось и что заслуживает внимания. Не выдумывай причины или события, не обещай исправлений. Если прошлых данных нет, честно сообщи, что сравнение невозможно. Если прошлые данные simulated, прямо назови их учебной симуляцией. Не используй Markdown, HTML или персональные данные.\nТекущая статистика (без имён): {{ JSON.stringify({created:$json.stats.created,closed:$json.stats.closed,updated:$json.stats.updated,open_created:$json.stats.open_created,by_type:$json.stats.by_type}) }}\nДельта (без имён): {{ JSON.stringify($json.delta ? {created:$json.delta.created,closed:$json.delta.closed,updated:$json.delta.updated,open_created:$json.delta.open_created,by_type:$json.delta.by_type} : null) }}\nИсточник прошлой недели: {{ $json.previous_source ?? 'нет данных' }}"
+      },
+      "id": "d0458a04-4929-4dc9-811f-74fcb6d412fd",
+      "name": "AI weekly commentary",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        2176,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-5",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "id": "d7d0f1de-aebe-42ad-b1aa-3613570d7400",
+      "name": "GPT-5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        352
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "wX8H6OhBzvcl51s8",
+          "name": "OpenAI account 79"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d=$('Calculate week delta').first().json;\nconst res=$input.first().json;\nlet ai=res.text??res.output;\nif(typeof ai==='object'&&ai!==null) ai=ai.text??ai.output;\nif(typeof ai!=='string'||!ai.trim()) throw new Error('Model returned no commentary');\nconst esc=x=>String(x).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst signed=x=>x==null?'—':(x>0?'+'+x:String(x));\nconst old=d.previous,delta=d.delta;\nconst labels={created:'Создано',closed:'Закрыто',updated:'Обновлено',open_created:'Из созданных всё ещё открыто',bug:'bug',task:'task',feature:'feature','needs-triage':'needs-triage',unclassified:'Без классификации'};\nconst row=(metric,current,previous,diff)=>'<tr><td>'+esc(metric)+'</td><td>'+esc(current)+'</td><td>'+esc(previous??'—')+'</td><td>'+esc(signed(diff))+'</td></tr>';\nconst table=(title,rows)=>'<h3>'+esc(title)+'</h3><table style=\"border-collapse:collapse\" border=\"1\" cellpadding=\"8\"><thead><tr style=\"background:#edf1f5\"><th>Показатель</th><th>Текущая неделя</th><th>Прошлая неделя</th><th>Δ</th></tr></thead><tbody>'+rows+'</tbody></table>';\nconst metrics=['created','closed','updated','open_created'].map(k=>row(labels[k],d.stats[k],old?.[k],delta?.[k])).join('');\nconst types=Object.keys(d.stats.by_type).map(k=>row(labels[k],d.stats.by_type[k],old?.by_type?.[k],delta?.by_type?.[k])).join('');\nconst get=(o,k)=>o&&Object.hasOwn(o,k)?o[k]:0;\nconst authors=[...new Set([...Object.keys(d.stats.by_author),...Object.keys(old?.by_author??{})])].sort()\n .map(k=>row(k,get(d.stats.by_author,k),old?get(old.by_author,k):null,delta?get(delta.by_author,k):null)).join('') || '<tr><td colspan=\"4\">Нет новых обращений</td></tr>';\nconst note=!old?'Нет записи за прошлую неделю; Δ не рассчитана.':d.previous_source==='simulated'?'Предыдущая неделя — учебная симуляция, не реальные исторические данные.':'Сравнение с сохранённой записью предыдущей недели ('+esc(d.previous_week_key)+', источник: '+esc(d.previous_source)+').';\nconst html='<html><body style=\"font-family:Arial,sans-serif;color:#20242a\"><h2>Еженедельная статистика GitHub Issues</h2><p>Репозиторий: '+esc(d.repo)+'; учебный префикс '+esc(d.prefix)+'</p><p>Интервал UTC: '+esc(d.period_start)+' — '+esc(d.period_end)+' (конец не включён).</p><p>'+note+'</p>'+table('Общая статистика',metrics)+table('Новые обращения по типу',types)+table('Новые обращения по автору',authors)+'<h3>AI-комментарий недели (GPT-5)</h3><p style=\"white-space:pre-wrap\">'+esc(ai.trim())+'</p><p>Показатели могут пересекаться; группировка по типам и авторам относится только к созданным обращениям.</p></body></html>';\nreturn [{json:{...d,html,subject:'ITMO 7.2 — статистика Issues '+d.week_key,stats_json:JSON.stringify(d.stats)}}];"
+      },
+      "id": "a36cff94-81a9-49d0-af6b-db2b49d13060",
+      "name": "Build HTML report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "practice72_weekly_stats",
+          "mode": "name"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "week_key",
+              "keyValue": "={{ $('Build HTML report').first().json.week_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "week_key": "={{ $('Build HTML report').first().json.week_key }}",
+            "stats_json": "={{ $('Build HTML report').first().json.stats_json }}",
+            "source": "actual"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "week_key",
+              "displayName": "week_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stats_json",
+              "displayName": "stats_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1f38b126-7ddd-4272-9655-e604e6b0f27e",
+      "name": "Save weekly snapshot",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "YOUR_GMAIL@example.com",
+        "toEmail": "={{ $('Report settings').first().json.recipient }}",
+        "subject": "={{ $('Build HTML report').first().json.subject }}",
+        "html": "={{ $('Build HTML report').first().json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2976,
+        112
+      ],
+      "id": "ad052b01-b80e-4ee1-8c6a-9e122b820cf9",
+      "name": "Send an Email",
+      "webhookId": "ede0c9c1-f9ec-4729-a93c-08c27a3ac773",
+      "credentials": {
+        "smtp": {
+          "id": "4s3XCH2mTWrQfSvp",
+          "name": "SMTP account 29"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Report settings": {
+      "main": [
+        [
+          {
+            "node": "Created this week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Created this week": {
+      "main": [
+        [
+          {
+            "node": "Closed this week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Closed this week": {
+      "main": [
+        [
+          {
+            "node": "Updated this week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Updated this week": {
+      "main": [
+        [
+          {
+            "node": "New still open",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New still open": {
+      "main": [
+        [
+          {
+            "node": "Group weekly statistics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group weekly statistics": {
+      "main": [
+        [
+          {
+            "node": "Read previous week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read previous week": {
+      "main": [
+        [
+          {
+            "node": "Calculate week delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate week delta": {
+      "main": [
+        [
+          {
+            "node": "AI weekly commentary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI weekly commentary": {
+      "main": [
+        [
+          {
+            "node": "Build HTML report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML report": {
+      "main": [
+        [
+          {
+            "node": "Save weekly snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save weekly snapshot": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monday 09:00 MSK": {
+      "main": [
+        [
+          {
+            "node": "Report settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Report settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI weekly commentary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "50092320-e9bd-42b6-a09e-97faa8fa5574",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "xxXaDPmCM9aT6VKS",
+  "tags": []
+}

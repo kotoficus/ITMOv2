@@ -1,0 +1,60 @@
+
+> practice-05-calculator@1.0.0 test:mutation
+> node scripts/check-client-mutation.mjs
+
+
+Running 1 test using 1 worker
+
+  ✘  1 tests-client/calculator.spec.js:78:1 › Валидация: обязательное поле без сетевого запроса (5.2s)
+
+
+  1) tests-client/calculator.spec.js:78:1 › Валидация: обязательное поле без сетевого запроса ──────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#error')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#error') with timeout 5000ms
+      - waiting for locator('#error')
+        14 × locator resolved to <p hidden="" id="error" role="alert" class="alert alert-danger">Введите математическое выражение.</p>
+           - unexpected value "hidden"
+
+
+      84 |   await open(page, app);
+      85 |   await submit(page, "   ", true);
+    > 86 |   await expect(page.locator("#error")).toBeVisible();
+         |                                        ^
+      87 |   await expect(page.locator("#error")).toHaveText("Введите математическое выражение.");
+      88 |   await expect(page.getByLabel("Математическое выражение")).toHaveAttribute("aria-invalid","true");
+      89 |   expect(requests).toBe(0);
+        at /private/var/folders/qt/f_0g5vtj1c39y37wn2hh3smm0000gn/T/practice08-mutation-TGL8jE/tests-client/calculator.spec.js:86:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/calculator-Валидация-обязательное-поле-без-сетевого-запроса/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/calculator-Валидация-обязательное-поле-без-сетевого-запроса/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/calculator-Валидация-обязательное-поле-без-сетевого-запроса/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/calculator-Валидация-обязательное-поле-без-сетевого-запроса/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests-client/calculator.spec.js:78:1 › Валидация: обязательное поле без сетевого запроса ───────
+
+OK: изменение UI во временной копии обнаружено тестом. Рабочий код не изменялся.
+
+Running 1 test using 1 worker
+
+  ✓  1 tests-client/calculator.spec.js:78:1 › Валидация: обязательное поле без сетевого запроса (130ms)
+
+  1 passed (405ms)
+OK: восстановленное (исходное) поведение проходит тест.

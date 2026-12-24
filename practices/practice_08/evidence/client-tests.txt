@@ -1,0 +1,19 @@
+
+> practice-05-calculator@1.0.0 test:client
+> playwright test
+
+
+Running 10 tests using 1 worker
+
+  ✓   1 tests-client/calculator.spec.js:51:1 › Компоненты и пустая история: поля, кнопки и пустой результат (404ms)
+  ✓   2 tests-client/calculator.spec.js:63:1 › Полный сценарий с настоящим API: ввод, вычисление, история, Undo (332ms)
+  ✓   3 tests-client/calculator.spec.js:78:1 › Валидация: обязательное поле без сетевого запроса (98ms)
+  ✓   4 tests-client/calculator.spec.js:92:1 › Некорректный ввод и исправление: контрактная ошибка и успешный ответ (265ms)
+  ✓   5 tests-client/calculator.spec.js:115:1 › Загрузка и защита: повторный Enter и submit не создают второй запрос (176ms)
+  ✓   6 tests-client/calculator.spec.js:147:1 › Сетевая ошибка: повторная попытка приводит к видимому результату (336ms)
+  ✓   7 tests-client/calculator.spec.js:161:1 › Ошибка загрузки истории: восстановление через кнопку повторной попытки (198ms)
+  ✓   8 tests-client/calculator.spec.js:175:1 › Диалог очистки: отмена и Escape не изменяют историю, подтверждение очищает (333ms)
+  ✓   9 tests-client/calculator.spec.js:204:1 › Мобильный экран и клавиатура: нет горизонтальной прокрутки, виден фокус (175ms)
+  ✓  10 tests-client/calculator.spec.js:218:1 › Настоящий API: ошибка деления на ноль и подтверждённая очистка (438ms)
+
+  10 passed (3.2s)

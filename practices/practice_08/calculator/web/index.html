@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complex Calculator</title>
+  <link rel="stylesheet" href="/bootstrap.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo" aria-hidden="true">±</div>
+  <div><h1>Complex Calculator</h1><p>Математические выражения и комплексные числа</p></div>
+</header>
+<div class="layout">
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title">Новое вычисление</h2>
+    <form id="calculator" novalidate aria-busy="true">
+      <label class="form-label" for="expression">Математическое выражение</label>
+      <input class="form-control" id="expression" name="expression" placeholder="(1+2i)*(3-4i)" autocomplete="off" spellcheck="false" aria-describedby="hint error" required readonly>
+      <p class="hint" id="hint">Операции +, −, *, /, скобки и мнимая единица i. Для умножения используйте *.</p>
+      <p class="alert alert-danger" id="error" role="alert" hidden></p>
+      <button class="btn btn-outline-secondary" type="button" id="retry-history" hidden>Повторить загрузку истории</button>
+      <button class="btn btn-primary" id="calculate" type="submit" disabled><span id="spinner" class="spinner-border spinner-border-sm" hidden aria-hidden="true"></span><span id="button-label">Вычислить</span></button>
+    </form>
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">Результат</h2>
+      <div class="result-box"><div class="result-label">Последнее вычисление</div><output id="result" class="result-text empty" aria-live="polite">Загрузка…</output></div>
+      <p id="status" class="status" role="status">Загружается история…</p>
+    </section>
+  </section>
+  <section class="card" aria-labelledby="history-title">
+    <div class="history-head"><h2 id="history-title">История вычислений</h2><span id="count">—</span></div>
+    <div id="empty" class="empty-history" hidden><strong>История пока пуста</strong><p>Здесь появятся успешные вычисления.</p></div>
+    <ol class="history" id="history" aria-label="Последние вычисления"></ol>
+    <div class="actions"><button type="button" class="btn btn-outline-secondary" id="undo" disabled>Отменить последнее</button><button type="button" class="btn btn-outline-danger" id="clear" disabled>Очистить историю</button></div>
+  </section>
+</div>
+</main>
+<dialog id="clear-dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Очистить историю?</h2>
+  <p>Все сохранённые вычисления будут удалены. Это действие нельзя отменить.</p>
+  <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary" id="cancel" autofocus>Отмена</button><button type="button" class="btn btn-outline-danger" id="confirm">Очистить</button></div>
+</dialog>
+</body>
+</html>

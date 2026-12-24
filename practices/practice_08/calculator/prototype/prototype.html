@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex Calculator — прототип</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#17243a;--muted:#60718a;--accent:#2257c7;--accent-hover:#1947a9;--line:#dce3ed;--soft:#eef3fd;--danger:#a61c35;--respect:#185d46;--radius:18px;--shadow:0 12px 35px #17243a0a;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);line-height:1.55}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.57;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #6b9bff;outline-offset:3px}
+.demo{background:#e8eef8;padding:12px 24px}
+.demo-inner{max-width:1120px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.demo strong{font-size:.875rem}
+.demo-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.demo-actions button{background:transparent;border:1px solid #b5c5df;padding:5px 11px;border-radius:8px;color:#294363;font-size:.82rem}
+.demo-actions button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.demo small{flex-basis:100%;color:#526780}
+main{width:min(1120px,calc(100% - 48px));margin:46px auto 60px}
+header{margin-bottom:28px;display:flex;align-items:center;gap:15px}
+.logo{width:48px;height:48px;background:var(--accent);color:white;border-radius:14px;display:grid;place-items:center;flex:none;font-size:1.5rem;font-family:ui-monospace,monospace;font-weight:700}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.2;letter-spacing:-.035em;font-weight:750}
+header p{font-size:.9rem;color:var(--muted);margin-top:5px}
+.layout{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;min-width:0}
+h2{font-size:1.13rem;line-height:1.4;margin-bottom:20px}
+label{display:block;font-weight:650;font-size:.9rem;margin-bottom:8px}
+input{width:100%;padding:14px 15px;border:1px solid #aebbd0;border-radius:10px;background:white;color:var(--ink);font:500 1.05rem ui-monospace,SFMono-Regular,Consolas,monospace;min-width:0}
+input[aria-invalid=true]{border-color:var(--danger)}
+.hint{font-size:.82rem;color:var(--muted);margin-top:8px}
+.btn{border:1px solid transparent;border-radius:10px;font-weight:650;padding:11px 16px;min-height:44px;background:white;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.primary{color:white;background:var(--accent);width:100%;margin-top:18px}
+.primary:not(:disabled):hover{background:var(--accent-hover)}
+.secondary{background:white;border-color:#aebbd0;color:var(--ink);font-size:.85rem}
+.secondary:not(:disabled):hover{background:#f0f4fb}
+.danger{color:var(--danger);border-color:#e2afba;font-size:.85rem}
+.danger:not(:disabled):hover{background:#fff1f3}
+.alert{color:var(--danger);background:#fff0f2;border:1px solid #f1c2ca;padding:11px 13px;border-radius:10px;margin-top:12px;font-size:.9rem;overflow-wrap:anywhere}
+.panel{border-top:1px solid var(--line);margin-top:27px;padding-top:23px}
+.result-box{margin-top:12px;min-height:126px;background:var(--soft);border:1px solid #dfe8fb;border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:center}
+.result-label{font-size:.8rem;color:var(--muted);font-weight:600}
+.result-text{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(1.35rem,4vw,2.3rem);font-weight:750;line-height:1.25;overflow-wrap:anywhere;margin-top:8px;color:#194ba8}
+.result-text.empty{font-family:inherit;font-size:1.1rem;font-weight:550;color:var(--muted)}
+.status{margin-top:9px;font-size:.85rem;color:var(--muted);min-height:1.35em}
+.status.success{color:var(--respect)}
+.history-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:15px}
+.history-head h2{margin-bottom:0}
+.history-head span{font-size:.83rem;color:var(--muted);white-space:nowrap}
+.history{list-style:none;padding:0;margin:0}
+.history li{padding:15px 0;border-bottom:1px solid var(--line);display:grid;gap:5px;min-width:0}
+.history li:first-child{padding-top:0}
+.history li:last-child{border-bottom:0}
+.expr{font:500 .9rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.val{font:700 1.12rem ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.empty-history{border:1px dashed #b6c4d8;background:#fafbfe;border-radius:12px;padding:26px 15px;text-align:center;color:var(--muted)}
+.empty-history strong{display:block;color:var(--ink);font-size:.95rem;margin-bottom:5px}
+.empty-history p{font-size:.86rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.actions .btn{flex:1}
+.spinner{width:18px;height:18px;border:2px solid #ffffff80;border-top-color:white;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+dialog{border:1px solid var(--line);border-radius:var(--radius);padding:25px;box-shadow:0 12px 50px #17243a30;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:#15233d70}
+dialog h2{margin-bottom:8px}
+dialog p{color:var(--muted)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:16px}main{width:calc(100% - 32px);margin-top:25px}.demo{padding:12px 16px}.card{padding:20px}header{margin-bottom:20px}}
+@media(max-width:360px){.card{padding:16px}.logo{width:42px;height:42px}.actions .btn{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="demo">
+  <div class="demo-inner">
+    <strong>Демонстрация макета:</strong>
+    <div class="demo-actions" role="group" aria-label="Демонстрационные состояния">
+      <button data-state="empty" aria-pressed="true">Исходный экран</button>
+      <button data-state="input" aria-pressed="false">Ввод</button>
+      <button data-state="loading" aria-pressed="false">Загрузка</button>
+      <button data-state="success" aria-pressed="false">Результат</button>
+      <button data-state="error" aria-pressed="false">Ошибка</button>
+    </div>
+    <small>Интерактивный прототип. Все примеры и ответы демонстрационные; вычисления выполняет только будущая версия с API.</small>
+  </div>
+</div>
+<main>
+<header>
+  <div class="logo" aria-hidden="true">±</div>
+  <div><h1>Complex Calculator</h1><p>Математические выражения и комплексные числа</p></div>
+</header>
+<div class="layout">
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title">Новое вычисление</h2>
+    <form id="calculator" novalidate>
+      <label for="expression">Математическое выражение</label>
+      <input id="expression" name="expression" placeholder="(1+2i)*(3-4i)" autocomplete="off" spellcheck="false" aria-describedby="hint error">
+      <p class="hint" id="hint">Операции +, −, *, /, скобки и мнимая единица i. Для умножения используйте *.</p>
+      <p class="alert" id="error" role="alert" hidden></p>
+      <button class="btn primary" id="calculate" type="submit"><span id="spinner" class="spinner" hidden aria-hidden="true"></span><span id="button-label">Вычислить</span></button>
+    </form>
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">Результат</h2>
+      <div class="result-box"><div class="result-label">Последнее вычисление</div><output id="result" class="result-text empty" aria-live="polite">Пока нет вычислений</output></div>
+      <p id="status" class="status" role="status">Введите выражение и нажмите «Вычислить».</p>
+    </section>
+  </section>
+  <section class="card" aria-labelledby="history-title">
+    <div class="history-head"><h2 id="history-title">История вычислений</h2><span id="count">0 записей</span></div>
+    <div id="empty" class="empty-history"><strong>История пока пуста</strong><p>Здесь появятся успешные вычисления.</p></div>
+    <ol class="history" id="history" aria-label="Последние вычисления"></ol>
+    <div class="actions"><button type="button" class="btn secondary" id="undo" disabled>Отменить последнее</button><button type="button" class="btn danger" id="clear" disabled>Очистить историю</button></div>
+  </section>
+</div>
+</main>
+<dialog id="clear-dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Очистить историю?</h2>
+  <p>Все сохранённые вычисления будут удалены. Это действие нельзя отменить.</p>
+  <div class="dialog-actions"><button type="button" class="btn secondary" id="cancel" autofocus>Отмена</button><button type="button" class="btn danger" id="confirm">Очистить</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const example='(1+2i)*(3-4i)';
+const examples=[{expr:'2+3*4',value:'14'},{expr:'(2+3)*4',value:'20'},{expr:example,value:'11 + 2i'}];
+let entries=[],busy=false,timer;
+function renderHistory(){
+ $('history').replaceChildren();
+ for(const entry of [...entries].reverse()){
+  const li=document.createElement('li'),expr=document.createElement('span'),val=document.createElement('span');
+  expr.className='expr';expr.textContent=entry.expr;val.className='val';val.textContent=entry.value;li.append(expr,val);$('history').append(li);
+ }
+ $('empty').hidden=entries.length>0;
+ $('count').textContent=entries.length+' '+(entries.length===1?'запись':entries.length>=2&&entries.length<=4?'записи':'записей');
+ $('undo').disabled=busy||!entries.length;$('clear').disabled=busy||!entries.length;
+}
+function showState(state){
+ clearTimeout(timer);
+ busy=state==='loading';
+ entries=state==='success'||state==='error'?examples.map(x=>({...x})):[];
+ $('expression').value=state==='empty'?'':state==='error'?'1/0':example;
+ $('expression').readOnly=busy;$('expression').setAttribute('aria-invalid',String(state==='error'));
+ $('calculator').setAttribute('aria-busy',String(busy));
+ $('calculate').disabled=busy;$('spinner').hidden=!busy;$('button-label').textContent=busy?'Вычисляется…':'Вычислить';
+ $('error').hidden=state!=='error';$('error').textContent=state==='error'?'Деление на ноль невозможно. Исправьте выражение и попробуйте снова.':'';
+ $('result').textContent=entries.at(-1)?.value??'Пока нет вычислений';$('result').classList.toggle('empty',!entries.length);
+ $('status').classList.toggle('success',state==='success');
+ $('status').textContent=state==='loading'?'Выполняется запрос к серверу…':state==='success'?'Вычисление завершено. Результат сохранён в истории.':state==='error'?'Предыдущий результат сохранён.':state==='input'?'Выражение готово к отправке.':'Введите выражение и нажмите «Вычислить».';
+ document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)));
+ renderHistory();
+}
+document.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>showState(b.dataset.state)));
+$('calculator').addEventListener('submit',e=>{
+ e.preventDefault();if(busy)return;
+ const expression=$('expression').value.trim();
+ if(!expression){$('expression').setAttribute('aria-invalid','true');$('error').textContent='Введите математическое выражение.';$('error').hidden=false;$('expression').focus();return;}
+ if(expression!==example&&expression!=='1/0'){
+  $('error').textContent='Для демонстрации введите (1+2i)*(3-4i) или 1/0. Произвольные выражения будет вычислять приложение с API.';
+  $('error').hidden=false;return;
+ }
+ showState('loading');$('expression').value=expression;
+ timer=setTimeout(()=>showState(expression==='1/0'?'error':'success'),850);
+});
+$('undo').addEventListener('click',()=>{
+ if(busy||!entries.length)return;entries.pop();renderHistory();$('result').textContent=entries.at(-1)?.value??'Пока нет вычислений';$('result').classList.toggle('empty',!entries.length);$('status').textContent='Последняя запись удалена.';
+});
+$('clear').addEventListener('click',()=>$('clear-dialog').showModal());
+$('cancel').addEventListener('click',()=>$('clear-dialog').close());
+$('confirm').addEventListener('click',()=>{$('clear-dialog').close();showState('empty');});
+showState('empty');
+</script>
+</body>
+</html>
